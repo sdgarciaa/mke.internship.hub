@@ -1,0 +1,1314 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MKE Data &amp; Tech Internship Hub | Knowledge Organization Demo</title>
+  <!-- Load Inter & JetBrains Mono Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Custom Graffiti Font -->
+  <style>
+    @font-face {
+      font-family: 'WrlfrsGraffi';
+      src: url('./WrlfrstruegraffifontRegular-drYpl.ttf') format('truetype');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+    .font-graffi {
+      font-family: 'WrlfrsGraffi', 'Inter', sans-serif;
+      letter-spacing: 0.03em;
+    }
+  </style>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+            graffi: ['WrlfrsGraffi', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              DEFAULT: '#09090B',
+              card: '#141418',
+              elevated: '#1C1C22',
+              border: '#27272A',
+            },
+            pinkbrand: {
+              DEFAULT: '#EC4899',
+              light: '#F472B6',
+              dark: '#DB2777',
+            },
+            ink: {
+              primary: '#FAFAFA',
+              secondary: '#A1A1AA',
+            },
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-obsidian text-ink-primary font-sans antialiased min-h-screen flex flex-col selection:bg-pinkbrand/30 selection:text-white">
+
+  <!-- Top Navigation Header -->
+  <header class="bg-obsidian-card/95 backdrop-blur-md border-b border-obsidian-border shadow-lg sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div>
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-pinkbrand flex items-center justify-center shadow-md shadow-pinkbrand/20 flex-shrink-0">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h10M4 18h16" />
+            </svg>
+          </div>
+          <h1 class="font-graffi text-2xl sm:text-3xl font-normal text-ink-primary leading-none">
+            MKE Data &amp; Tech Internship Hub
+          </h1>
+        </div>
+        <p class="text-ink-secondary text-xs sm:text-sm mt-1.5">
+          Curated Milwaukee-Area Tech &amp; Data Internships | Schema.org JobPosting &amp; Controlled Vocabulary Demo
+        </p>
+      </div>
+
+      <!-- View Toggle Buttons -->
+      <nav class="flex items-center bg-obsidian p-1 rounded-xl border border-obsidian-border self-start md:self-auto" aria-label="View Switcher">
+        <button
+          id="tab-browse"
+          type="button"
+          class="px-4 py-2 rounded-lg text-sm font-semibold transition-colors bg-pinkbrand text-white shadow-sm"
+        >
+          Browse Internships
+        </button>
+        <button
+          id="tab-cv"
+          type="button"
+          class="px-4 py-2 rounded-lg text-sm font-medium transition-colors text-ink-secondary hover:text-ink-primary"
+        >
+          Controlled Vocabulary Reference
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content Wrapper -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- ==================== VIEW 1: BROWSE INTERNSHIPS ==================== -->
+    <div id="view-browse" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left Sidebar: Taxonomy & Faceted Filters -->
+      <aside class="lg:col-span-4 xl:col-span-3 space-y-5">
+
+        <!-- Taxonomy Tree Card -->
+        <section class="bg-obsidian-card rounded-2xl shadow-sm border border-obsidian-border p-5">
+          <div class="flex items-center justify-between mb-3.5">
+            <h2 class="font-graffi text-lg text-pinkbrand-light">Taxonomy Hierarchy</h2>
+            <span class="text-xs font-semibold text-pinkbrand-light bg-pinkbrand/15 border border-pinkbrand/30 px-2.5 py-0.5 rounded-full">3 Levels</span>
+          </div>
+          <div id="taxonomy-tree" class="space-y-1 text-sm">
+            <!-- Dynamically rendered by JS -->
+          </div>
+        </section>
+
+        <!-- Faceted Filters Card -->
+        <section class="bg-obsidian-card rounded-2xl shadow-sm border border-obsidian-border p-5 space-y-5">
+          <div class="flex items-center justify-between">
+            <h2 class="font-graffi text-lg text-pinkbrand-light">Faceted Filters</h2>
+            <button
+              id="btn-reset-filters"
+              type="button"
+              class="text-xs font-semibold text-pinkbrand-light hover:text-pinkbrand underline underline-offset-2 transition-colors"
+            >
+              Reset Filters
+            </button>
+          </div>
+
+          <!-- Technical Skills Multi-Select Pills -->
+          <div>
+            <label class="block text-xs font-semibold text-ink-secondary uppercase tracking-wide mb-2">
+              Technical Skills (Preferred Terms)
+            </label>
+            <div id="skill-pills-container" class="flex flex-wrap gap-2">
+              <!-- Dynamically rendered by JS -->
+            </div>
+          </div>
+
+          <!-- O*NET-SOC Occupational Category Dropdown -->
+          <div>
+            <label for="filter-onet" class="block text-xs font-semibold text-ink-secondary uppercase tracking-wide mb-1.5">
+              O*NET-SOC Category
+            </label>
+            <select
+              id="filter-onet"
+              class="w-full rounded-xl border border-obsidian-border bg-obsidian-elevated px-3 py-2.5 text-sm text-ink-primary focus:border-pinkbrand focus:outline-none focus:ring-2 focus:ring-pinkbrand/30"
+            >
+              <option value="">All O*NET-SOC Categories</option>
+            </select>
+          </div>
+
+          <!-- City Dropdown -->
+          <div>
+            <label for="filter-city" class="block text-xs font-semibold text-ink-secondary uppercase tracking-wide mb-1.5">
+              Milwaukee Metro City
+            </label>
+            <select
+              id="filter-city"
+              class="w-full rounded-xl border border-obsidian-border bg-obsidian-elevated px-3 py-2.5 text-sm text-ink-primary focus:border-pinkbrand focus:outline-none focus:ring-2 focus:ring-pinkbrand/30"
+            >
+              <option value="">All Cities</option>
+            </select>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Right Main Content Area -->
+      <section class="lg:col-span-8 xl:col-span-9 space-y-5">
+
+        <!-- Smart Search Card -->
+        <div class="bg-obsidian-card rounded-2xl shadow-sm border border-obsidian-border p-5 space-y-3">
+          <div class="relative">
+            <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4">
+              <svg class="h-5 w-5 text-ink-secondary" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 1010.5 18a7.5 7.5 0 006.15-3.35z" />
+              </svg>
+            </div>
+            <input
+              id="search-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Search by title, company, or skill (try 'ML', 'AWS', 'Data Viz', 'PBI')..."
+              class="w-full rounded-xl border border-obsidian-border bg-obsidian-elevated pl-11 pr-10 py-3 text-sm text-ink-primary placeholder-ink-secondary/70 focus:border-pinkbrand focus:bg-obsidian focus:outline-none focus:ring-2 focus:ring-pinkbrand/30 transition-all"
+            />
+            <button
+              id="btn-clear-search"
+              type="button"
+              class="hidden absolute inset-y-0 right-0 flex items-center pr-3.5 text-ink-secondary hover:text-pinkbrand-light"
+              aria-label="Clear search"
+            >
+              <svg class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Quick Try Chips -->
+          <div class="flex flex-wrap items-center gap-2 text-xs text-ink-secondary">
+            <span class="font-medium text-ink-secondary">Try entry vocabulary:</span>
+            <button type="button" data-try="ML" class="try-chip px-2.5 py-1 rounded-lg bg-obsidian-elevated border border-obsidian-border hover:border-pinkbrand hover:text-pinkbrand-light font-medium transition-colors">ML</button>
+            <button type="button" data-try="AWS" class="try-chip px-2.5 py-1 rounded-lg bg-obsidian-elevated border border-obsidian-border hover:border-pinkbrand hover:text-pinkbrand-light font-medium transition-colors">AWS</button>
+            <button type="button" data-try="Data Viz" class="try-chip px-2.5 py-1 rounded-lg bg-obsidian-elevated border border-obsidian-border hover:border-pinkbrand hover:text-pinkbrand-light font-medium transition-colors">Data Viz</button>
+            <button type="button" data-try="PBI" class="try-chip px-2.5 py-1 rounded-lg bg-obsidian-elevated border border-obsidian-border hover:border-pinkbrand hover:text-pinkbrand-light font-medium transition-colors">PBI</button>
+            <button type="button" data-try="InfoSec" class="try-chip px-2.5 py-1 rounded-lg bg-obsidian-elevated border border-obsidian-border hover:border-pinkbrand hover:text-pinkbrand-light font-medium transition-colors">InfoSec</button>
+          </div>
+
+          <!-- Controlled Vocabulary Match Notification Banner -->
+          <div
+            id="cv-match-banner"
+            class="hidden rounded-xl bg-pinkbrand/15 border border-pinkbrand/40 px-4 py-3 text-sm text-ink-primary flex items-start gap-2.5"
+            role="status"
+          >
+            <svg class="w-5 h-5 text-pinkbrand-light flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <span id="cv-match-text"></span>
+          </div>
+        </div>
+
+        <!-- Results Summary & Active Filters Bar -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <p id="results-count" class="text-sm font-semibold text-ink-primary">
+            Showing 10 of 10 internships
+          </p>
+          <div id="active-filters-bar" class="flex flex-wrap items-center gap-2">
+            <!-- Dynamically rendered active filter chips -->
+          </div>
+        </div>
+
+        <!-- Internship Cards Grid -->
+        <div id="cards-container" class="grid grid-cols-1 gap-4">
+          <!-- Dynamically rendered by JS -->
+        </div>
+
+        <!-- Empty State -->
+        <div id="empty-state" class="hidden bg-obsidian-card rounded-2xl border border-obsidian-border p-10 text-center space-y-3">
+          <div class="w-12 h-12 rounded-full bg-obsidian-elevated text-pinkbrand-light flex items-center justify-center mx-auto border border-obsidian-border">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+          </div>
+          <h3 class="text-base font-bold text-ink-primary">No matching internships found</h3>
+          <p class="text-sm text-ink-secondary max-w-md mx-auto">
+            Try removing one of your active filters or searching for another preferred term.
+          </p>
+          <button
+            id="btn-empty-reset"
+            type="button"
+            class="mt-2 inline-flex items-center px-4 py-2 rounded-xl bg-pinkbrand text-white text-sm font-semibold hover:bg-pinkbrand-dark transition-colors"
+          >
+            Reset Filters
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== VIEW 2: CONTROLLED VOCABULARY REFERENCE ==================== -->
+    <div id="view-cv" class="hidden space-y-6">
+      <!-- Intro Banner -->
+      <section class="bg-obsidian-card rounded-2xl shadow-sm border border-obsidian-border p-6">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div class="max-w-3xl">
+            <span class="inline-block text-xs font-bold uppercase tracking-wider text-pinkbrand-light bg-pinkbrand/15 border border-pinkbrand/30 px-2.5 py-1 rounded-full mb-2.5">
+              Hybrid Controlled Vocabulary Architecture
+            </span>
+            <h2 class="font-graffi text-2xl sm:text-3xl text-ink-primary leading-tight">
+              Resolving the Vocabulary Problem in Tech Recruiting
+            </h2>
+            <p class="text-sm text-ink-secondary mt-2.5 leading-relaxed">
+              Corporate internship postings frequently use inconsistent titles and informal acronyms (such as &ldquo;ML,&rdquo; &ldquo;Data Viz,&rdquo; or &ldquo;PBI&rdquo;) to describe identical competencies. This organizing system combines an established external standard (<strong class="text-ink-primary">O*NET-SOC</strong>) for occupational classification with a custom <strong class="text-ink-primary">Technical Skills Controlled Vocabulary</strong> that maps messy entry vocabulary (Used For / UF synonyms) to strict preferred terms.
+            </p>
+          </div>
+          <button
+            id="btn-back-browse"
+            type="button"
+            class="self-start md:self-center px-4 py-2.5 rounded-xl bg-pinkbrand text-white text-sm font-semibold hover:bg-pinkbrand-dark transition-colors flex-shrink-0"
+          >
+            &larr; Back to Browse Internships
+          </button>
+        </div>
+      </section>
+
+      <!-- Table A: O*NET-SOC Occupational Categories -->
+      <section class="bg-obsidian-card rounded-2xl shadow-sm border border-obsidian-border overflow-hidden">
+        <div class="px-6 py-4 border-b border-obsidian-border bg-obsidian-elevated/70">
+          <h3 class="font-graffi text-lg text-pinkbrand-light">1. O*NET-SOC Occupational Categories (External Standard)</h3>
+          <p class="text-xs text-ink-secondary mt-1">Applied to the Schema.org <code class="font-mono text-pinkbrand-light">occupationalCategory</code> property to standardize job roles across employers.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-obsidian-border bg-obsidian-elevated text-xs uppercase tracking-wider text-pinkbrand-light">
+                <th class="py-3 px-6 font-semibold">O*NET-SOC Code &amp; Preferred Title</th>
+                <th class="py-3 px-6 font-semibold">Mapped Taxonomy Domain</th>
+                <th class="py-3 px-6 font-semibold">Records in Hub</th>
+              </tr>
+            </thead>
+            <tbody id="cv-onet-table-body" class="divide-y divide-obsidian-border">
+              <!-- Dynamically rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Table B: Custom Technical Skills Controlled Vocabulary -->
+      <section class="bg-obsidian-card rounded-2xl shadow-sm border border-obsidian-border overflow-hidden">
+        <div class="px-6 py-4 border-b border-obsidian-border bg-obsidian-elevated/70">
+          <h3 class="font-graffi text-lg text-pinkbrand-light">2. Custom Technical Skills Controlled Vocabulary</h3>
+          <p class="text-xs text-ink-secondary mt-1">Applied to the Schema.org <code class="font-mono text-pinkbrand-light">skills</code> property and powered by the Smart Search synonym mapper.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="border-b border-obsidian-border bg-obsidian-elevated text-xs uppercase tracking-wider text-pinkbrand-light">
+                <th class="py-3 px-6 font-semibold">Preferred Term</th>
+                <th class="py-3 px-6 font-semibold">Entry Vocabulary (UF / Mapped Synonyms)</th>
+                <th class="py-3 px-6 font-semibold">Records Tagged</th>
+              </tr>
+            </thead>
+            <tbody id="cv-skills-table-body" class="divide-y divide-obsidian-border">
+              <!-- Dynamically rendered by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-obsidian-card border-t border-obsidian-border mt-10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-ink-secondary">
+      <span>MKE Data &amp; Tech Internship Hub &middot; INFOST 315 Knowledge Organization Project</span>
+      <span>Metadata Standard: Schema.org <code class="font-mono text-pinkbrand-light">JobPosting</code> (JSON-LD) &middot; O*NET-SOC</span>
+    </div>
+  </footer>
+
+  <!-- ==================== SCHEMA.ORG JSON-LD MODAL ==================== -->
+  <div
+    id="jsonld-modal"
+    class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-xs"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="modal-title"
+  >
+    <div class="bg-obsidian-card rounded-2xl shadow-2xl border border-obsidian-border max-w-2xl w-full max-h-[88vh] flex flex-col overflow-hidden">
+      <!-- Modal Header -->
+      <div class="px-6 py-4 bg-obsidian-elevated border-b border-obsidian-border flex items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-wider text-pinkbrand-light">Schema.org JobPosting Record</span>
+          <h3 id="modal-title" class="text-lg font-bold text-ink-primary leading-snug mt-0.5">Metadata Record</h3>
+        </div>
+        <button
+          id="btn-close-modal"
+          type="button"
+          class="p-2 rounded-lg text-ink-secondary hover:text-ink-primary hover:bg-obsidian transition-colors"
+          aria-label="Close modal"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto flex-1 bg-obsidian">
+        <pre id="modal-json-code" class="bg-obsidian-card border border-obsidian-border text-pinkbrand-light/95 rounded-xl p-4 text-xs sm:text-sm font-mono overflow-x-auto leading-relaxed"></pre>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="px-6 py-4 bg-obsidian-elevated border-t border-obsidian-border flex flex-wrap items-center justify-between gap-3">
+        <span id="copy-feedback" class="text-xs font-semibold text-pinkbrand-light opacity-0 transition-opacity">
+          Copied valid JSON-LD to clipboard!
+        </span>
+        <div class="flex items-center gap-2.5 ml-auto">
+          <button
+            id="btn-copy-json"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-pinkbrand text-white text-sm font-semibold hover:bg-pinkbrand-dark transition-colors flex items-center gap-1.5"
+          >
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+            </svg>
+            Copy JSON-LD
+          </button>
+          <button
+            id="btn-close-modal-footer"
+            type="button"
+            class="px-4 py-2 rounded-xl bg-obsidian border border-obsidian-border text-ink-secondary text-sm font-medium hover:text-ink-primary hover:border-pinkbrand/40 transition-colors"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // =========================================================================
+    // 1. EMBEDDED DATA: 10 SCHEMA.ORG JOBPOSTING RECORDS + TAXONOMY METADATA
+    // =========================================================================
+    const INTERNSHIPS = [
+      {
+        domain: "Data & Analytics",
+        specialization: "Data Science & AI",
+        schema: {
+          "@context": "https://schema.org/",
+          "@type": "JobPosting",
+          "identifier": "MKE-INT-001",
+          "title": "Data Science Intern",
+          "datePosted": "2026-10-15",
+          "industry": "Financial Services",
+          "hiringOrganization": {
+            "@type": "Organization",
+            "name": "Northwestern Mutual",
+            "sameAs": "https://www.northwesternmutual.com"
+          },
+          "jobLocation": {
+            "@type": "Place",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Milwaukee",
+              "addressRegion": "WI",
+              "addressCountry": "US"
+            }
+          },
+          "employmentType": "INTERN",
+          "occupationalCategory": "15-2051.00 Data Scientists",
+          "skills": ["Python", "SQL", "Machine Learning", "Data Visualization"],
+          "description": "Build predictive models and analyze customer financial data alongside senior data scientists in downtown Milwaukee."
+        }
+      },
+      {
+        domain: "Data & Analytics",
+        specialization: "Business & Financial Analytics",
+        schema: {
+          "@context": "https://schema.org/",
+          "@type": "JobPosting",
+          "identifier": "MKE-INT-002",
+          "title": "Financial Data Analyst Intern",
+          "datePosted": "2026-10-18",
+          "industry": "Wealth Management",
+          "hiringOrganization": {
+            "@type": "Organization",
+            "name": "Baird",
+            "sameAs": "https://www.rwbaird.com"
+          },
+          "jobLocation": {
+            "@type": "Place",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Milwaukee",
+              "addressRegion": "WI",
+              "addressCountry": "US"
+            }
+          },
+          "employmentType": "INTERN",
+          "occupationalCategory": "15-2051.01 Business Intelligence Analysts",
+          "skills": ["SQL", "Tableau", "Power BI", "Data Visualization"],
+          "description": "Develop executive dashboards and clean wealth management datasets to support portfolio reporting teams."
+        }
+      },
+      {
+        domain: "Data & Analytics",
+        specialization: "Business & Financial Analytics",
+        schema: {
+          "@context": "https://schema.org/",
+          "@type": "JobPosting",
+          "identifier": "MKE-INT-003",
+          "title": "Business Intelligence Intern",
+          "datePosted": "2026-10-20",
+          "industry": "Manufacturing",
+          "hiringOrganization": {
+            "@type": "Organization",
+            "name": "Milwaukee Tool",
+            "sameAs": "https://www.milwaukeetool.com"
+          },
+          "jobLocation": {
+            "@type": "Place",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Brookfield",
+              "addressRegion": "WI",
+              "addressCountry": "US"
+            }
+          },
+          "employmentType": "INTERN",
+          "occupationalCategory": "15-2051.01 Business Intelligence Analysts",
+          "skills": ["Power BI", "SQL", "Python", "Data Visualization"],
+          "description": "Track supply chain metrics and retail sales performance using automated Power BI reports."
+        }
+      },
+      {
+        domain: "Data & Analytics",
+        specialization: "Data Science & AI",
+        schema: {
+          "@context": "https://schema.org/",
+          "@type": "JobPosting",
+          "identifier": "MKE-INT-004",
+          "title": "Data Analytics & Consulting Intern",
+          "datePosted": "2026-10-22",
+          "industry": "Accounting & Advisory",
+          "hiringOrganization": {
+            "@type": "Organization",
+            "name": "Wipfli",
+            "sameAs": "https://www.wipfli.com"
+          },
+          "jobLocation": {
+            "@type": "Place",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Milwaukee",
+              "addressRegion": "WI",
+              "addressCountry": "US"
+            }
+          },
+          "employmentType": "INTERN",
+          "occupationalCategory": "15-2051.00 Data Scientists",
+          "skills": ["Python", "R", "SQL", "Tableau"],
+          "description": "Assist advisory teams with statistical analysis, data cleaning, and client-facing visual analytics."
+        }
+      },
+      {
+        domain: "Data & Analytics",
+        specialization: "Data Engineering & Governance",
+        schema: {
+          "@context": "https://schema.org/",
+          "@type": "JobPosting",
+          "identifier": "MKE-INT-005",
+          "title": "Data Engineering Intern",
+          "datePosted": "2026-10-25",
+          "industry": "Logistics & Distribution",
+          "hiringOrganization": {
+            "@type": "Organization",
+            "name": "Uline",
+            "sameAs": "https://www.uline.com"
+          },
+          "jobLocation": {
+            "@type": "Place",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Pleasant Prairie",
+              "addressRegion": "WI",
+              "addressCountry": "US"
+            }
+          },
+          "employmentType": "INTERN",
+          "occupationalCategory": "15-1243.00 Database Architects",
+          "skills": ["SQL", "Python", "Cloud Computing"],
+          "description": "Design and optimize ETL data pipelines supporting high-volume e-commerce and warehouse logistics."
+        }
+      },
+      {
+        domain: "Software & Systems",
+        specialization: "Application & Web Development",
+        schema: {
+          "@context": "https://schema.org/",
+          "@type": "JobPosting",
+          "identifier": "MKE-INT-006",
+          "title": "Software Engineering Intern (Java)",
+          "datePosted": "2026-10-28",
+          "industry": "Industrial Automation",
+          "hiringOrganization": {
+            "@type": "Organization",
+            "name": "Rockwell Automation",
+            "sameAs": "https://www.rockwellautomation.com"
+          },
+          "jobLocation": {
+            "@type": "Place",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Milwaukee",
+              "addressRegion": "WI",
+              "addressCountry": "US"
+            }
+          },
+          "employmentType": "INTERN",
+          "occupationalCategory": "15-1252.00 Software Developers",
+          "skills": ["Java", "SQL", "Cloud Computing"],
+          "description": "Develop and test backend Java services for industrial automation and smart manufacturing platforms."
+        }
+      },
+      {
+        domain: "Software & Systems",
+        specialization: "Application & Web Development",
+        schema: {
+          "@context": "https://schema.org/",
+          "@type": "JobPosting",
+          "identifier": "MKE-INT-007",
+          "title": "Full-Stack Web Developer Intern",
+          "datePosted": "2026-11-01",
+          "industry": "Retail",
+          "hiringOrganization": {
+            "@type": "Organization",
+            "name": "Kohl's",
+            "sameAs": "https://www.kohls.com"
+          },
+          "jobLocation": {
+            "@type": "Place",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Menomonee Falls",
+              "addressRegion": "WI",
+              "addressCountry": "US"
+            }
+          },
+          "employmentType": "INTERN",
+          "occupationalCategory": "15-1254.00 Web Developers",
+          "skills": ["Java", "Cloud Computing", "SQL"],
+          "description": "Contribute to customer-facing retail web applications and internal API microservices."
+        }
+      },
+      {
+        domain: "Data & Analytics",
+        specialization: "Data Science & AI",
+        schema: {
+          "@context": "https://schema.org/",
+          "@type": "JobPosting",
+          "identifier": "MKE-INT-008",
+          "title": "Analytics & AI Intern",
+          "datePosted": "2026-11-03",
+          "industry": "Healthcare Technology",
+          "hiringOrganization": {
+            "@type": "Organization",
+            "name": "GE HealthCare",
+            "sameAs": "https://www.gehealthcare.com"
+          },
+          "jobLocation": {
+            "@type": "Place",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Waukesha",
+              "addressRegion": "WI",
+              "addressCountry": "US"
+            }
+          },
+          "employmentType": "INTERN",
+          "occupationalCategory": "15-2051.00 Data Scientists",
+          "skills": ["Python", "R", "Machine Learning"],
+          "description": "Apply statistical modeling and machine learning to healthcare device telemetry and diagnostic workflows."
+        }
+      },
+      {
+        domain: "Software & Systems",
+        specialization: "Cybersecurity & Infrastructure",
+        schema: {
+          "@context": "https://schema.org/",
+          "@type": "JobPosting",
+          "identifier": "MKE-INT-009",
+          "title": "Cybersecurity Analyst Intern",
+          "datePosted": "2026-11-05",
+          "industry": "Building Technologies",
+          "hiringOrganization": {
+            "@type": "Organization",
+            "name": "Johnson Controls",
+            "sameAs": "https://www.johnsoncontrols.com"
+          },
+          "jobLocation": {
+            "@type": "Place",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Glendale",
+              "addressRegion": "WI",
+              "addressCountry": "US"
+            }
+          },
+          "employmentType": "INTERN",
+          "occupationalCategory": "15-1212.00 Information Security Analysts",
+          "skills": ["Cybersecurity", "Python", "Cloud Computing"],
+          "description": "Monitor enterprise security alerts, assist with vulnerability assessments, and automate log analysis."
+        }
+      },
+      {
+        domain: "Data & Analytics",
+        specialization: "Data Engineering & Governance",
+        schema: {
+          "@context": "https://schema.org/",
+          "@type": "JobPosting",
+          "identifier": "MKE-INT-010",
+          "title": "Enterprise Data Management Intern",
+          "datePosted": "2026-11-08",
+          "industry": "Automotive & Manufacturing",
+          "hiringOrganization": {
+            "@type": "Organization",
+            "name": "Harley-Davidson",
+            "sameAs": "https://www.harley-davidson.com"
+          },
+          "jobLocation": {
+            "@type": "Place",
+            "address": {
+              "@type": "PostalAddress",
+              "addressLocality": "Milwaukee",
+              "addressRegion": "WI",
+              "addressCountry": "US"
+            }
+          },
+          "employmentType": "INTERN",
+          "occupationalCategory": "15-1243.00 Database Architects",
+          "skills": ["SQL", "Tableau", "Cloud Computing"],
+          "description": "Support enterprise data governance, master data quality checks, and dealer analytics reporting."
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 2. CONTROLLED VOCABULARY & TAXONOMY DEFINITIONS
+    // =========================================================================
+    const SKILL_SYNONYM_MAP = {
+      "Python": ["py", "python 3", "pandas", "numpy"],
+      "SQL": ["t-sql", "postgresql", "mysql", "structured query language"],
+      "R": ["r studio", "r programming", "statistical r"],
+      "Java": ["core java", "j2ee", "spring boot"],
+      "Tableau": ["tableau desktop", "tableau server"],
+      "Power BI": ["microsoft power bi", "dax", "pbi"],
+      "Machine Learning": ["ml", "predictive modeling", "scikit-learn"],
+      "Cloud Computing": ["aws", "azure", "gcp", "cloud infrastructure"],
+      "Cybersecurity": ["infosec", "network security", "siem"],
+      "Data Visualization": ["data viz", "dashboarding", "visual analytics"]
+    };
+
+    const TAXONOMY_STRUCTURE = [
+      {
+        domain: "Data & Analytics",
+        specializations: [
+          "Business & Financial Analytics",
+          "Data Science & AI",
+          "Data Engineering & Governance"
+        ]
+      },
+      {
+        domain: "Software & Systems",
+        specializations: [
+          "Application & Web Development",
+          "Cybersecurity & Infrastructure"
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. APPLICATION STATE
+    // =========================================================================
+    const state = {
+      searchQuery: "",
+      selectedDomain: null,
+      selectedSpecialization: null,
+      selectedSkills: new Set(),
+      selectedOnet: "",
+      selectedCity: "",
+      activeModalRecord: null
+    };
+
+    // =========================================================================
+    // 4. HELPER FUNCTIONS
+    // =========================================================================
+    function resolveEntryVocabulary(rawQuery) {
+      const normalized = rawQuery.trim().toLowerCase();
+      if (!normalized) return null;
+
+      for (const [preferredTerm, synonyms] of Object.entries(SKILL_SYNONYM_MAP)) {
+        for (const syn of synonyms) {
+          if (normalized === syn) {
+            return { entryTerm: rawQuery.trim(), preferredTerm };
+          }
+        }
+      }
+      return null;
+    }
+
+    function getFilteredInternships() {
+      const cvMatch = resolveEntryVocabulary(state.searchQuery);
+      const q = state.searchQuery.trim().toLowerCase();
+
+      return INTERNSHIPS.filter((item) => {
+        const s = item.schema;
+
+        // Taxonomy filter
+        if (state.selectedDomain && item.domain !== state.selectedDomain) return false;
+        if (state.selectedSpecialization && item.specialization !== state.selectedSpecialization) return false;
+
+        // Multi-select skill pills (AND logic: internship must include all selected skills)
+        for (const skill of state.selectedSkills) {
+          if (!s.skills.includes(skill)) return false;
+        }
+
+        // O*NET-SOC filter
+        if (state.selectedOnet && s.occupationalCategory !== state.selectedOnet) return false;
+
+        // City filter
+        if (state.selectedCity && s.jobLocation.address.addressLocality !== state.selectedCity) return false;
+
+        // Search query (with Controlled Vocabulary Smart Search)
+        if (q) {
+          if (cvMatch) {
+            return s.skills.includes(cvMatch.preferredTerm);
+          }
+          const haystack = [
+            s.title,
+            s.hiringOrganization.name,
+            s.jobLocation.address.addressLocality,
+            s.industry,
+            s.occupationalCategory,
+            s.description,
+            item.domain,
+            item.specialization,
+            ...s.skills
+          ].join(" ").toLowerCase();
+          if (!haystack.includes(q)) return false;
+        }
+
+        return true;
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // =========================================================================
+    // 5. RENDER FUNCTIONS
+    // =========================================================================
+    function renderTaxonomyTree() {
+      const container = document.getElementById("taxonomy-tree");
+      const allActive = !state.selectedDomain && !state.selectedSpecialization;
+
+      let html = `
+        <button
+          type="button"
+          data-tax-all="true"
+          class="w-full flex items-center justify-between px-3 py-2 rounded-xl font-semibold transition-colors ${
+            allActive ? "bg-pinkbrand text-white shadow-sm" : "text-ink-primary hover:bg-obsidian-elevated"
+          }"
+        >
+          <span>All Internships</span>
+          <span class="text-xs px-2 py-0.5 rounded-full ${allActive ? "bg-black/25 text-white" : "bg-obsidian-elevated text-ink-secondary"}">
+            ${INTERNSHIPS.length}
+          </span>
+        </button>
+      `;
+
+      TAXONOMY_STRUCTURE.forEach((group) => {
+        const domainCount = INTERNSHIPS.filter((i) => i.domain === group.domain).length;
+        const domainActive = state.selectedDomain === group.domain && !state.selectedSpecialization;
+
+        html += `
+          <div class="pt-1.5">
+            <button
+              type="button"
+              data-domain="${escapeHtml(group.domain)}"
+              class="w-full flex items-center justify-between px-3 py-2 rounded-xl font-semibold transition-colors ${
+                domainActive ? "bg-pinkbrand text-white shadow-sm" : "text-ink-primary hover:bg-obsidian-elevated"
+              }"
+            >
+              <span class="truncate">${escapeHtml(group.domain)}</span>
+              <span class="text-xs px-2 py-0.5 rounded-full ${domainActive ? "bg-black/25 text-white" : "bg-obsidian-elevated text-ink-secondary"}">
+                ${domainCount}
+              </span>
+            </button>
+            <div class="mt-1 ml-3 pl-3 border-l-2 border-obsidian-border space-y-1">
+        `;
+
+        group.specializations.forEach((spec) => {
+          const specCount = INTERNSHIPS.filter((i) => i.specialization === spec).length;
+          const specActive = state.selectedSpecialization === spec;
+
+          html += `
+            <button
+              type="button"
+              data-domain="${escapeHtml(group.domain)}"
+              data-spec="${escapeHtml(spec)}"
+              class="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-left text-xs font-medium transition-colors ${
+                specActive ? "bg-pinkbrand/20 text-pinkbrand-light border border-pinkbrand/40 font-semibold" : "text-ink-secondary hover:bg-obsidian-elevated hover:text-ink-primary"
+              }"
+            >
+              <span class="truncate pr-2">${escapeHtml(spec)}</span>
+              <span class="text-[11px] px-1.5 py-0.5 rounded-full ${specActive ? "bg-pinkbrand text-white" : "bg-obsidian-elevated text-ink-secondary"}">
+                ${specCount}
+              </span>
+            </button>
+          `;
+        });
+
+        html += `</div></div>`;
+      });
+
+      container.innerHTML = html;
+
+      // Bind taxonomy click events
+      container.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (btn.dataset.taxAll) {
+            state.selectedDomain = null;
+            state.selectedSpecialization = null;
+          } else if (btn.dataset.spec) {
+            state.selectedDomain = btn.dataset.domain;
+            state.selectedSpecialization = btn.dataset.spec;
+          } else if (btn.dataset.domain) {
+            state.selectedDomain = btn.dataset.domain;
+            state.selectedSpecialization = null;
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function renderSkillPills() {
+      const container = document.getElementById("skill-pills-container");
+      const skills = Object.keys(SKILL_SYNONYM_MAP);
+
+      container.innerHTML = skills
+        .map((skill) => {
+          const active = state.selectedSkills.has(skill);
+          return `
+            <button
+              type="button"
+              data-skill="${escapeHtml(skill)}"
+              class="px-3 py-1.5 rounded-full text-xs font-medium border transition-all ${
+                active
+                  ? "bg-pinkbrand text-white border-pinkbrand shadow-sm shadow-pinkbrand/20"
+                  : "bg-obsidian-elevated text-ink-secondary border-obsidian-border hover:border-pinkbrand hover:text-pinkbrand-light"
+              }"
+            >
+              ${escapeHtml(skill)}
+            </button>
+          `;
+        })
+        .join("");
+
+      container.querySelectorAll("button").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const skill = btn.dataset.skill;
+          if (state.selectedSkills.has(skill)) {
+            state.selectedSkills.delete(skill);
+          } else {
+            state.selectedSkills.add(skill);
+          }
+          renderAll();
+        });
+      });
+    }
+
+    function populateDropdowns() {
+      const onetSelect = document.getElementById("filter-onet");
+      const citySelect = document.getElementById("filter-city");
+
+      const uniqueOnets = [...new Set(INTERNSHIPS.map((i) => i.schema.occupationalCategory))].sort();
+      const uniqueCities = [...new Set(INTERNSHIPS.map((i) => i.schema.jobLocation.address.addressLocality))].sort();
+
+      uniqueOnets.forEach((onet) => {
+        const opt = document.createElement("option");
+        opt.value = onet;
+        opt.textContent = onet;
+        onetSelect.appendChild(opt);
+      });
+
+      uniqueCities.forEach((city) => {
+        const opt = document.createElement("option");
+        opt.value = city;
+        opt.textContent = `${city}, WI`;
+        citySelect.appendChild(opt);
+      });
+    }
+
+    function renderActiveFilters() {
+      const bar = document.getElementById("active-filters-bar");
+      const chips = [];
+
+      if (state.selectedDomain) {
+        const label = state.selectedSpecialization
+          ? `${state.selectedDomain} › ${state.selectedSpecialization}`
+          : state.selectedDomain;
+        chips.push({ label, clear: () => { state.selectedDomain = null; state.selectedSpecialization = null; } });
+      }
+      state.selectedSkills.forEach((skill) => {
+        chips.push({ label: `Skill: ${skill}`, clear: () => state.selectedSkills.delete(skill) });
+      });
+      if (state.selectedOnet) {
+        chips.push({ label: `O*NET: ${state.selectedOnet}`, clear: () => { state.selectedOnet = ""; document.getElementById("filter-onet").value = ""; } });
+      }
+      if (state.selectedCity) {
+        chips.push({ label: `City: ${state.selectedCity}, WI`, clear: () => { state.selectedCity = ""; document.getElementById("filter-city").value = ""; } });
+      }
+
+      bar.innerHTML = "";
+      chips.forEach((chip) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-pinkbrand/15 border border-pinkbrand/30 text-pinkbrand-light text-xs font-medium hover:bg-pinkbrand/25 transition-colors";
+        btn.innerHTML = `<span>${escapeHtml(chip.label)}</span><span aria-hidden="true">&times;</span>`;
+        btn.addEventListener("click", () => {
+          chip.clear();
+          renderAll();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderCards() {
+      const container = document.getElementById("cards-container");
+      const emptyState = document.getElementById("empty-state");
+      const countEl = document.getElementById("results-count");
+      const banner = document.getElementById("cv-match-banner");
+      const bannerText = document.getElementById("cv-match-text");
+
+      // Controlled Vocabulary Smart Search banner
+      const cvMatch = resolveEntryVocabulary(state.searchQuery);
+      if (cvMatch) {
+        bannerText.innerHTML = `<strong class="text-pinkbrand-light">Controlled Vocabulary Match:</strong> Entry term &lsquo;${escapeHtml(cvMatch.entryTerm)}&rsquo; mapped to Preferred Term &lsquo;<strong class="text-white">${escapeHtml(cvMatch.preferredTerm)}</strong>&rsquo;.`;
+        banner.classList.remove("hidden");
+      } else {
+        banner.classList.add("hidden");
+      }
+
+      const filtered = getFilteredInternships();
+      countEl.textContent = `Showing ${filtered.length} of ${INTERNSHIPS.length} internships`;
+
+      if (filtered.length === 0) {
+        container.innerHTML = "";
+        emptyState.classList.remove("hidden");
+        return;
+      }
+
+      emptyState.classList.add("hidden");
+
+      container.innerHTML = filtered
+        .map((item) => {
+          const s = item.schema;
+          const city = `${s.jobLocation.address.addressLocality}, ${s.jobLocation.address.addressRegion}`;
+          const skillTags = s.skills
+            .map((sk) => {
+              const isHighlighted =
+                state.selectedSkills.has(sk) || (cvMatch && cvMatch.preferredTerm === sk);
+              return `<span class="px-2.5 py-1 rounded-lg text-xs font-medium ${
+                isHighlighted
+                  ? "bg-pinkbrand text-white"
+                  : "bg-obsidian-elevated border border-obsidian-border text-ink-secondary"
+              }">${escapeHtml(sk)}</span>`;
+            })
+            .join("");
+
+          return `
+            <article class="bg-obsidian-card rounded-2xl shadow-sm border border-obsidian-border p-5 hover:border-pinkbrand/60 hover:shadow-md hover:shadow-pinkbrand/5 transition-all">
+              <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                <div>
+                  <!-- Taxonomy Breadcrumb -->
+                  <div class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-pinkbrand-light mb-1.5">
+                    <span>${escapeHtml(item.domain)}</span>
+                    <span class="text-ink-secondary">&rsaquo;</span>
+                    <span>${escapeHtml(item.specialization)}</span>
+                  </div>
+                  <!-- Title -->
+                  <h3 class="text-lg font-bold text-ink-primary leading-snug">${escapeHtml(s.title)}</h3>
+                  <!-- Company, City, Date -->
+                  <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs sm:text-sm text-ink-secondary mt-1">
+                    <a href="${escapeHtml(s.hiringOrganization.sameAs)}" target="_blank" rel="noopener noreferrer" class="font-semibold text-ink-primary hover:text-pinkbrand-light underline decoration-obsidian-border underline-offset-2 transition-colors">
+                      ${escapeHtml(s.hiringOrganization.name)}
+                    </a>
+                    <span class="text-obsidian-border">&bull;</span>
+                    <span>${escapeHtml(city)}</span>
+                    <span class="text-obsidian-border">&bull;</span>
+                    <span>Posted ${escapeHtml(s.datePosted)}</span>
+                  </div>
+                </div>
+
+                <!-- O*NET-SOC Code Badge -->
+                <div class="flex-shrink-0">
+                  <span class="inline-flex items-center px-3 py-1 rounded-xl bg-pinkbrand/10 border border-pinkbrand/30 text-pinkbrand-light text-xs font-semibold">
+                    O*NET: ${escapeHtml(s.occupationalCategory)}
+                  </span>
+                </div>
+              </div>
+
+              <!-- Description -->
+              <p class="text-sm text-ink-secondary mt-3 leading-relaxed">
+                ${escapeHtml(s.description)}
+              </p>
+
+              <!-- Footer: Skills & JSON-LD Action -->
+              <div class="mt-4 pt-4 border-t border-obsidian-border flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex flex-wrap gap-1.5">
+                  ${skillTags}
+                </div>
+                <button
+                  type="button"
+                  data-view-json="${escapeHtml(s.identifier)}"
+                  class="self-start sm:self-auto px-3.5 py-2 rounded-xl bg-obsidian-elevated border border-pinkbrand/40 text-pinkbrand-light text-xs font-semibold hover:bg-pinkbrand hover:text-white hover:border-pinkbrand transition-colors flex items-center gap-1.5 flex-shrink-0"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+                  </svg>
+                  View Schema.org JSON-LD
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      // Bind JSON-LD modal buttons
+      container.querySelectorAll("[data-view-json]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.dataset.viewJson;
+          const found = INTERNSHIPS.find((i) => i.schema.identifier === id);
+          if (found) openModal(found.schema);
+        });
+      });
+    }
+
+    function renderCVReferenceTables() {
+      // 1. O*NET-SOC Table
+      const onetMap = {};
+      INTERNSHIPS.forEach((item) => {
+        const code = item.schema.occupationalCategory;
+        if (!onetMap[code]) {
+          onetMap[code] = { domain: item.domain, count: 0 };
+        }
+        onetMap[code].count += 1;
+      });
+
+      const onetBody = document.getElementById("cv-onet-table-body");
+      onetBody.innerHTML = Object.entries(onetMap)
+        .sort(([a], [b]) => a.localeCompare(b))
+        .map(([code, info]) => `
+          <tr class="hover:bg-obsidian-elevated/60 transition-colors">
+            <td class="py-3.5 px-6 font-semibold text-ink-primary">${escapeHtml(code)}</td>
+            <td class="py-3.5 px-6 text-ink-secondary">${escapeHtml(info.domain)}</td>
+            <td class="py-3.5 px-6">
+              <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pinkbrand/15 text-pinkbrand-light border border-pinkbrand/30">
+                ${info.count} ${info.count === 1 ? "record" : "records"}
+              </span>
+            </td>
+          </tr>
+        `)
+        .join("");
+
+      // 2. Skills CV Table
+      const skillsBody = document.getElementById("cv-skills-table-body");
+      skillsBody.innerHTML = Object.entries(SKILL_SYNONYM_MAP)
+        .map(([preferred, synonyms]) => {
+          const count = INTERNSHIPS.filter((i) => i.schema.skills.includes(preferred)).length;
+          return `
+            <tr class="hover:bg-obsidian-elevated/60 transition-colors">
+              <td class="py-3.5 px-6 font-semibold text-ink-primary">${escapeHtml(preferred)}</td>
+              <td class="py-3.5 px-6 text-ink-secondary">
+                <div class="flex flex-wrap gap-1.5">
+                  ${synonyms.map((syn) => `<span class="px-2 py-0.5 rounded-md bg-obsidian-elevated border border-obsidian-border text-ink-secondary text-xs font-mono">${escapeHtml(syn)}</span>`).join("")}
+                </div>
+              </td>
+              <td class="py-3.5 px-6">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-pinkbrand/15 text-pinkbrand-light border border-pinkbrand/30">
+                  ${count} ${count === 1 ? "record" : "records"}
+                </span>
+              </td>
+            </tr>
+          `;
+        })
+        .join("");
+    }
+
+    function renderAll() {
+      renderTaxonomyTree();
+      renderSkillPills();
+      renderActiveFilters();
+      renderCards();
+    }
+
+    // =========================================================================
+    // 6. MODAL & CLIPBOARD LOGIC
+    // =========================================================================
+    function openModal(schemaRecord) {
+      state.activeModalRecord = schemaRecord;
+      document.getElementById("modal-title").textContent = `${schemaRecord.title} — ${schemaRecord.hiringOrganization.name}`;
+      document.getElementById("modal-json-code").textContent = JSON.stringify(schemaRecord, null, 2);
+      document.getElementById("copy-feedback").classList.add("opacity-0");
+      document.getElementById("jsonld-modal").classList.remove("hidden");
+    }
+
+    function closeModal() {
+      document.getElementById("jsonld-modal").classList.add("hidden");
+      state.activeModalRecord = null;
+    }
+
+    function copyJsonToClipboard() {
+      if (!state.activeModalRecord) return;
+      const text = JSON.stringify(state.activeModalRecord, null, 2);
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.setAttribute("readonly", "");
+      textarea.style.position = "absolute";
+      textarea.style.left = "-9999px";
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand("copy");
+        const feedback = document.getElementById("copy-feedback");
+        feedback.classList.remove("opacity-0");
+        setTimeout(() => feedback.classList.add("opacity-0"), 2500);
+      } catch (err) {
+        console.error("Copy failed:", err);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 7. VIEW SWITCHING & EVENT LISTENERS
+    // =========================================================================
+    function switchView(viewName) {
+      const browseView = document.getElementById("view-browse");
+      const cvView = document.getElementById("view-cv");
+      const tabBrowse = document.getElementById("tab-browse");
+      const tabCv = document.getElementById("tab-cv");
+
+      if (viewName === "browse") {
+        browseView.classList.remove("hidden");
+        cvView.classList.add("hidden");
+        tabBrowse.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-colors bg-pinkbrand text-white shadow-sm";
+        tabCv.className = "px-4 py-2 rounded-lg text-sm font-medium transition-colors text-ink-secondary hover:text-ink-primary";
+      } else {
+        browseView.classList.add("hidden");
+        cvView.classList.remove("hidden");
+        tabCv.className = "px-4 py-2 rounded-lg text-sm font-semibold transition-colors bg-pinkbrand text-white shadow-sm";
+        tabBrowse.className = "px-4 py-2 rounded-lg text-sm font-medium transition-colors text-ink-secondary hover:text-ink-primary";
+      }
+    }
+
+    function resetAllFilters() {
+      state.searchQuery = "";
+      state.selectedDomain = null;
+      state.selectedSpecialization = null;
+      state.selectedSkills.clear();
+      state.selectedOnet = "";
+      state.selectedCity = "";
+
+      document.getElementById("search-input").value = "";
+      document.getElementById("btn-clear-search").classList.add("hidden");
+      document.getElementById("filter-onet").value = "";
+      document.getElementById("filter-city").value = "";
+
+      renderAll();
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      populateDropdowns();
+      renderCVReferenceTables();
+      renderAll();
+
+      // View Tabs
+      document.getElementById("tab-browse").addEventListener("click", () => switchView("browse"));
+      document.getElementById("tab-cv").addEventListener("click", () => switchView("cv"));
+      document.getElementById("btn-back-browse").addEventListener("click", () => switchView("browse"));
+
+      // Search Input
+      const searchInput = document.getElementById("search-input");
+      const clearBtn = document.getElementById("btn-clear-search");
+
+      searchInput.addEventListener("input", (e) => {
+        state.searchQuery = e.target.value;
+        clearBtn.classList.toggle("hidden", !state.searchQuery);
+        renderCards();
+      });
+
+      clearBtn.addEventListener("click", () => {
+        state.searchQuery = "";
+        searchInput.value = "";
+        clearBtn.classList.add("hidden");
+        renderCards();
+        searchInput.focus();
+      });
+
+      // Quick Try Chips
+      document.querySelectorAll(".try-chip").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          state.searchQuery = chip.dataset.try;
+          searchInput.value = chip.dataset.try;
+          clearBtn.classList.remove("hidden");
+          renderCards();
+        });
+      });
+
+      // Dropdowns
+      document.getElementById("filter-onet").addEventListener("change", (e) => {
+        state.selectedOnet = e.target.value;
+        renderAll();
+      });
+
+      document.getElementById("filter-city").addEventListener("change", (e) => {
+        state.selectedCity = e.target.value;
+        renderAll();
+      });
+
+      // Reset Buttons
+      document.getElementById("btn-reset-filters").addEventListener("click", resetAllFilters);
+      document.getElementById("btn-empty-reset").addEventListener("click", resetAllFilters);
+
+      // Modal Controls
+      document.getElementById("btn-close-modal").addEventListener("click", closeModal);
+      document.getElementById("btn-close-modal-footer").addEventListener("click", closeModal);
+      document.getElementById("btn-copy-json").addEventListener("click", copyJsonToClipboard);
+      document.getElementById("jsonld-modal").addEventListener("click", (e) => {
+        if (e.target.id === "jsonld-modal") closeModal();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeModal();
+      });
+    });
+  </script>
+</body>
+</html>
